@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KB-04 · Giám sát chất lượng nước mặt Sơn La 2025 · IOC Sở NN&MT</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f2f8fa; --panel:#ffffff; --ink:#0f2a33; --muted:#5b7a84;
+  --line:#dde9ed; --brand:#0a7186; --brand-2:#14a3b8; --accent:#e0f4f7;
+  --good:#1a8f6a; --ok:#4bb18a; --mid:#e4a72b; --bad:#e07038; --vbad:#c94040;
+  --shadow:0 1px 2px rgba(10,113,134,.06), 0 8px 24px rgba(10,113,134,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:14px;line-height:1.55}
+.wrap{max-width:1400px;margin:0 auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:20px 28px;background:linear-gradient(135deg,#0a7186 0%,#14a3b8 100%);color:#fff;border-radius:14px;margin-bottom:20px;box-shadow:var(--shadow)}
+header h1{margin:0 0 4px;font-size:22px;font-weight:700;letter-spacing:.2px}
+header .sub{opacity:.9;font-size:13px}
+header .meta{text-align:right;font-size:12px;opacity:.85}
+header .meta b{font-size:15px;display:block;opacity:1;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--panel);border-radius:12px;padding:16px 18px;border-left:4px solid var(--brand);box-shadow:var(--shadow)}
+.kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.kpi .v{font-size:28px;font-weight:800;color:var(--ink);margin:4px 0 2px;font-family:'Roboto Mono',monospace}
+.kpi .h{font-size:12px;color:var(--muted)}
+.kpi.g{border-left-color:var(--good)} .kpi.o{border-left-color:var(--ok)}
+.kpi.m{border-left-color:var(--mid)} .kpi.b{border-left-color:var(--bad)}
+.alert{background:linear-gradient(135deg,#fff4ec 0%,#ffe6d5 100%);border-left:4px solid var(--bad);border-radius:10px;padding:14px 18px;margin-bottom:18px;box-shadow:var(--shadow)}
+.alert .t{font-weight:700;color:#a3421a;font-size:13px;text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px}
+.alert .t::before{content:"⚠ ";font-size:15px}
+.alert .b{color:#5c3418;font-size:13px}
+.grid{display:grid;gap:16px;margin-bottom:18px}
+.grid.g2{grid-template-columns:1.4fr 1fr}
+.grid.g3{grid-template-columns:1fr 1fr 1fr}
+.card{background:var(--panel);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 4px;font-size:15px;font-weight:700;color:var(--ink)}
+.card .desc{font-size:12px;color:var(--muted);margin-bottom:14px}
+.chart-box{position:relative;height:300px}
+.chart-box.big{height:380px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-top:8px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.ai{background:linear-gradient(135deg,#eaf6f8 0%,#f7fbfc 100%);border:1px solid #cfe4e9;border-radius:12px;padding:18px 20px;margin-bottom:18px}
+.ai h3{margin:0 0 10px;color:var(--brand);font-size:15px}
+.ai h3::before{content:"🤖 ";}
+.ai ul{margin:0;padding-left:20px}
+.ai li{margin-bottom:6px;font-size:13px;color:#1f4551}
+.ai li b{color:var(--brand)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tools input,.tools select{padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:13px;background:#fff}
+.tools input{flex:1;min-width:200px}
+.tools .count{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#eef5f7;color:var(--brand);font-weight:700;text-align:left;padding:10px 8px;font-size:12px;text-transform:uppercase;letter-spacing:.3px;cursor:pointer;user-select:none;position:sticky;top:0;border-bottom:2px solid var(--line)}
+th:hover{background:#e3eef1}
+td{padding:9px 8px;border-bottom:1px solid var(--line)}
+tr:hover td{background:#f7fbfc}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;color:#fff}
+.pill.rt{background:#1e6ea8} .pill.t{background:var(--good)} .pill.tb{background:var(--mid)}
+.pill.x{background:var(--bad)} .pill.rx{background:var(--vbad)}
+.mono{font-family:'Roboto Mono',monospace;font-weight:500}
+.table-wrap{max-height:520px;overflow:auto;border-radius:8px;border:1px solid var(--line)}
+.workflow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.step{background:#f7fbfc;border-radius:8px;padding:12px;border-top:3px solid var(--brand-2)}
+.step .n{font-size:11px;color:var(--brand);font-weight:700;letter-spacing:.5px}
+.step .t{font-weight:600;margin:4px 0;font-size:13px}
+.step .d{font-size:12px;color:var(--muted);line-height:1.45}
+footer{text-align:center;padding:16px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin-top:18px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.grid.g2,.grid.g3{grid-template-columns:1fr}.workflow{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>KB-04 · Giám sát chất lượng môi trường nước mặt tỉnh Sơn La</h1>
+    <div class="sub">Chỉ số WQI theo QĐ 1460/QĐ-TCMT · 5 đợt quan trắc năm 2025 · 41 điểm trên toàn tỉnh</div>
+  </div>
+  <div class="meta">
+    Sở Nông nghiệp và Môi trường Sơn La<br>
+    <b>IOC · Chi cục Bảo vệ Môi trường</b>
+    Cập nhật: 01/07/2026
+  </div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><div class="l">Tổng điểm quan trắc</div><div class="v" id="k-total">–</div><div class="h">Trên toàn tỉnh · 5 đợt/năm</div></div>
+  <div class="kpi g"><div class="l">Chất lượng Tốt / Rất tốt</div><div class="v" id="k-good">–</div><div class="h" id="k-good-p">–</div></div>
+  <div class="kpi m"><div class="l">Chất lượng Trung bình</div><div class="v" id="k-mid">–</div><div class="h" id="k-mid-p">–</div></div>
+  <div class="kpi b"><div class="l">Chất lượng Xấu / Rất xấu</div><div class="v" id="k-bad">–</div><div class="h" id="k-bad-p">–</div></div>
+  <div class="kpi o"><div class="l">WQI trung bình toàn tỉnh</div><div class="v" id="k-avg">–</div><div class="h">Điểm số (0–100)</div></div>
+</div>
+
+<div class="alert">
+  <div class="t">Cảnh báo điểm quan trắc cần can thiệp ngay</div>
+  <div class="b" id="alert-body">Đang tải…</div>
+</div>
+
+<div class="ai">
+  <h3>Khuyến nghị AI cho lãnh đạo — Chuyên gia Môi trường</h3>
+  <ul>
+    <li><b>Ưu tiên xử lý ô nhiễm vi sinh (E.coli):</b> đây là thông số vượt ngưỡng cao nhất và liên tục qua tất cả 6 đợt (67, 65, 65, 71, 23, 22 điểm vượt) — cho thấy áp lực từ nước thải sinh hoạt chưa qua xử lý. Đề xuất rà soát hệ thống thoát nước tại các khu dân cư ven suối, đặc biệt TP Sơn La và các huyện Mai Sơn, Yên Châu.</li>
+    <li><b>Đợt 2 là đợt xấu nhất trong năm</b> (WQI trung bình 63,6 — thấp hơn 15 điểm so với đợt 4–5). Đề xuất Chi cục BVMT bố trí tần suất quan trắc tăng cường trong giai đoạn tương ứng của năm 2026 để nắm bắt sớm biến động chất lượng nước.</li>
+    <li><b>Mangan (Mn) và BOD5 vượt cao ở đợt 1–2</b> — dấu hiệu ô nhiễm hữu cơ và địa chất. Đề xuất phối hợp Sở Y tế đánh giá rủi ro nguồn nước sinh hoạt tại các điểm liên quan (Mó nước bản Bó, Chân cầu Trắng, khu vực TP Sơn La).</li>
+    <li><b>Chân cầu Chiềng Đông (H. Yên Châu)</b> là điểm có WQI trung bình xấu nhất tỉnh (50,4). Kiến nghị UBND huyện Yên Châu chỉ đạo điều tra nguồn gây ô nhiễm và báo cáo về Sở trước 30/09/2026.</li>
+    <li><b>3 điểm chất lượng Rất tốt</b> (Cà Nàng, Trạm cấp nước Mường La, Hồ Chiềng Khoi) nên được đề xuất công nhận là <i>nguồn nước ưu tiên bảo vệ</i> theo Luật Bảo vệ môi trường 2020.</li>
+  </ul>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h3>Phân loại chất lượng nước theo WQI trung bình 2025</h3>
+    <div class="desc">Xếp hạng 41 điểm theo QĐ 1460/QĐ-TCMT — chỉ số WQI 0–100</div>
+    <div class="chart-box big"><canvas id="c-rank"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>Cơ cấu phân loại chất lượng nước</h3>
+    <div class="desc">Tỷ lệ điểm quan trắc theo 5 mức đánh giá</div>
+    <div class="chart-box"><canvas id="c-pie"></canvas></div>
+    <div class="legend" id="legend-pie"></div>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h3>Diễn biến WQI trung bình toàn tỉnh qua 5 đợt quan trắc</h3>
+    <div class="desc">So sánh giá trị trung bình – min – max theo từng đợt</div>
+    <div class="chart-box"><canvas id="c-trend"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>Số điểm vượt ngưỡng theo thông số ô nhiễm (6 đợt)</h3>
+    <div class="desc">Tổng hợp số lượt vượt QCVN 08:2015/BTNMT theo từng thông số</div>
+    <div class="chart-box"><canvas id="c-param"></canvas></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Bảng chi tiết 41 điểm quan trắc — tra cứu, lọc, sắp xếp</h3>
+  <div class="desc">Nhấn tiêu đề cột để sắp xếp · Ô tìm kiếm hỗ trợ lọc theo tên điểm hoặc nguồn nước</div>
+  <div class="tools">
+    <input id="q" placeholder="🔍 Tìm theo tên điểm, huyện, sông/suối…">
+    <select id="f-class">
+      <option value="">Tất cả phân loại</option>
+      <option>Rất tốt</option><option>Tốt</option><option>Trung bình</option><option>Xấu</option><option>Rất xấu</option>
+    </select>
+    <div class="count" id="cnt">–</div>
+  </div>
+  <div class="table-wrap">
+    <table id="tbl">
+      <thead><tr>
+        <th data-k="name">Điểm quan trắc</th>
+        <th data-k="source">Nguồn nước</th>
+        <th data-k="d1">Đợt 1</th><th data-k="d2">Đợt 2</th><th data-k="d3">Đợt 3</th>
+        <th data-k="d4">Đợt 4</th><th data-k="d5">Đợt 5</th>
+        <th data-k="avg">WQI TB</th>
+        <th data-k="class">Phân loại</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h3>Quy trình vận hành kịch bản KB-04 trên IOC</h3>
+  <div class="desc">Chu trình khép kín từ thu thập dữ liệu đến ra quyết định điều hành</div>
+  <div class="workflow">
+    <div class="step"><div class="n">BƯỚC 1 · THU THẬP</div><div class="t">Quan trắc hiện trường</div><div class="d">Chi cục BVMT lấy mẫu 5 đợt/năm tại 41 điểm, phân tích 13 thông số theo QCVN 08:2015.</div></div>
+    <div class="step"><div class="n">BƯỚC 2 · CHUẨN HÓA</div><div class="t">Tính WQI</div><div class="d">Áp dụng công thức tại QĐ 1460/QĐ-TCMT; đẩy dữ liệu về Kho DL dùng chung của tỉnh.</div></div>
+    <div class="step"><div class="n">BƯỚC 3 · PHÂN TÍCH</div><div class="t">Phân loại & cảnh báo</div><div class="d">Dashboard tự phân 5 mức, phát hiện điểm vượt ngưỡng, gợi ý xử lý theo mô hình AI.</div></div>
+    <div class="step"><div class="n">BƯỚC 4 · ĐIỀU HÀNH</div><div class="t">Ra quyết định</div><div class="d">Lãnh đạo Sở chỉ đạo Chi cục & UBND huyện xử lý; báo cáo UBND tỉnh định kỳ.</div></div>
+  </div>
+</div>
+
+<footer>Sở Nông nghiệp và Môi trường tỉnh Sơn La · Kịch bản KB-04 dự thi Cuộc thi ứng dụng AI & Khai thác Kho DL dùng chung tỉnh Sơn La 2026</footer>
+</div>
+
+<script>
+const DATA = {"records": [{"name": "Suối Nậm Giôn - H. Quỳnh Nhai", "source": "Khác", "d1": 84, "d2": 72, "d3": 67, "d4": 71, "d5": 71, "avg": 73.0, "min": 67, "class": "Trung bình", "classMin": "Trung bình"}, {"name": "Xã Cà Nàng - H. Quỳnh Nhai", "source": "Sông Đà", "d1": 99, "d2": 92, "d3": 97, "d4": 96, "d5": 96, "avg": 96.0, "min": 92, "class": "Rất tốt", "classMin": "Rất tốt"}, {"name": "Bến phà Pá Uôn - H. Quỳnh Nhai", "source": "Sông Đà", "d1": 97, "d2": 59, "d3": 89, "d4": 98, "d5": 98, "avg": 88.2, "min": 59, "class": "Tốt", "classMin": "Trung bình"}, {"name": "Chân cầu Vĩnh Cửu - H. Mường La", "source": "Sông Đà", "d1": 98, "d2": 65, "d3": 99, "d4": 96, "d5": 96, "avg": 90.8, "min": 65, "class": "Tốt", "classMin": "Trung bình"}, {"name": "Chân cầu Tạ Khoa", "source": "Sông Đà", "d1": 72, "d2": 84, "d3": 76, "d4": 93, "d5": 93, "avg": 83.6, "min": 72, "class": "Tốt", "classMin": "Trung bình"}, {"name": "Bến phà Vạn Yên- H.Phù Yên", "source": "Sông Đà", "d1": 80, "d2": 99, "d3": 80, "d4": 74, "d5": 74, "avg": 81.4, "min": 74, "class": "Tốt", "classMin": "Trung bình"}, {"name": "Hồ thủy điện Hòa Bình", "source": "Sông Đà", "d1": 69, "d2": 69, "d3": 78, "d4": 80, "d5": 80, "avg": 75.2, "min": 69, "class": "Trung bình", "classMin": "Trung bình"}, {"name": "Xã Thôm Mòn - H.Thuận Châu", "source": "Suối Muội", "d1": 63, "d2": 56, "d3": 60, "d4": 72, "d5": 72, "avg": 64.6, "min": 56, "class": "Trung bình", "classMin": "Trung bình"}, {"name": "Chân cầu suối Muội - H. Thuận  Châu", "source": "Suối Muội", "d1": 64, "d2": 47, "d3": 66, "d4": 72, "d5": 72, "avg": 64.2, "min": 47, "class": "Trung bình", "classMin": "Xấu"}, {"name": "Đập nước bản Mòong, xã Hua La - TP Sơn La", "source": "Suối Nậm La", "d1": 69, "d2": 82, "d3": 59, "d4": 83, "d5": 83, "avg": 75.2, "min": 59, "class": "Trung bình", "classMin": "Trung bình"}, {"name": "Chân cầu Trắng - TP Sơn La", "source": "Suối Nậm La", "d1": 47, "d2": 51, "d3": 73, "d4": 85, "d5": 85, "avg": 68.2, "min": 47, "class": "Trung bình", "classMin": "Xấu"}, {"name": "Chân cầu bản Tông - TP Sơn La", "source": "Suối Nậm La", "d1": 96, "d2": 50, "d3": 74, "d4": 86, "d5": 86, "avg": 78.4, "min": 50, "class": "Tốt", "classMin": "Xấu"}, {"name": "Suối Nậm Bú - H.Mường La", "source": "Suối Nậm La", "d1": 68, "d2": 73, "d3": 59, "d4": 63, "d5": 63, "avg": 65.2, "min": 59, "class": "Trung bình", "classMin": "Trung bình"}, {"name": "Hang lấy nước mó nước bản Bó - TP.Sơn La", "source": "Mó nước, hồ", "d1": 53, "d2": 72, "d3": 77, "d4": 97, "d5": 97, "avg": 79.2, "min": 53, "class": "Tốt", "classMin": "Trung bình"}, {"name": "Hồ Chiềng Cọ - TP.Sơn La", "source": "Mó nước, hồ", "d1": 86, "d2": 97, "d3": 81, "d4": 74, "d5": 74, "avg": 82.4, "min": 74, "class": "Tốt", "classMin": "Trung bình"}, {"name": "Hồ bản Rửn - TP Sơn La", "source": "Mó nước, hồ", "d1": 65, "d2": 44, "d3": 66, "d4": 90, "d5": 90, "avg": 71.0, "min": 44, "class": "Trung bình", "classMin": "Xấu"}, {"name": "Hồ Tiền Phong - H.Mai Sơn", "source": "Mó nước, hồ", "d1": 63, "d2": 68, "d3": 69, "d4": 96, "d5": 96, "avg": 78.4, "min": 63, "class": "Tốt", "classMin": "Trung bình"}, {"name": "Hồ Chiềng Khoi - H.Yên Châu", "source": "Mó nước, hồ", "d1": 99, "d2": 86, "d3": 80, "d4": 100, "d5": 100, "avg": 93.0, "min": 80, "class": "Rất tốt", "classMin": "Tốt"}, {"name": "Mó nước Bưu điện huyện Mộc Châu", "source": "Mó nước, hồ", "d1": 88, "d2": 67, "d3": 73, "d4": 75, "d5": 75, "avg": 75.6, "min": 67, "class": "Trung bình", "classMin": "Trung bình"}, {"name": "Mó nước lâm sản tiểu khu 13 Mộc Châu", "source": "Mó nước, hồ", "d1": 93, "d2": 63, "d3": 93, "d4": 97, "d5": 97, "avg": 88.6, "min": 63, "class": "Tốt", "classMin": "Trung bình"}, {"name": "Hồ thủy điện Tà Cọ - H.Sốp Cộp", "source": "Mó nước, hồ", "d1": 61, "d2": 63, "d3": 77, "d4": 88, "d5": 88, "avg": 75.4, "min": 61, "class": "Trung bình", "classMin": "Trung bình"}, {"name": "Mó nước suối Mon tiểu khu 3, Mộc Châu", "source": "Mó nước, hồ", "d1": 92, "d2": 54, "d3": 75, "d4": 77, "d5": 77, "avg": 75.0, "min": 54, "class": "Trung bình", "classMin": "Trung bình"}, {"name": "Gần trạm cấp nước Mường La", "source": "Mó nước, hồ", "d1": 82, "d2": 97, "d3": 100, "d4": 97, "d5": 97, "avg": 94.6, "min": 82, "class": "Rất tốt", "classMin": "Tốt"}, {"name": "Suối Nậm Chiến - H.Mường La", "source": "Mó nước, hồ", "d1": 71, "d2": 71, "d3": 71, "d4": 78, "d5": 78, "avg": 73.8, "min": 71, "class": "Trung bình", "classMin": "Trung bình"}, {"name": "Chân cầu suối Sập, huyện Bắc Yên", "source": "Mó nước, hồ", "d1": 97, "d2": 75, "d3": 78, "d4": 89, "d5": 89, "avg": 85.6, "min": 75, "class": "Tốt", "classMin": "Trung bình"}, {"name": "Suối Sập xã Chiềng Sơn-H.Mộc Châu", "source": "Mó nước, hồ", "d1": 89, "d2": 66, "d3": 72, "d4": 74, "d5": 74, "avg": 75.0, "min": 66, "class": "Trung bình", "classMin": "Trung bình"}, {"name": "Chân cầu Chiềng Đông - H. Yên Châu", "source": "Suối Vạt", "d1": 48, "d2": 39, "d3": 63, "d4": 51, "d5": 51, "avg": 50.4, "min": 39, "class": "Xấu", "classMin": "Xấu"}, {"name": "Chân cầu Sắt Yên Châu", "source": "Suối Vạt", "d1": 79, "d2": 43, "d3": 73, "d4": 79, "d5": 79, "avg": 70.6, "min": 43, "class": "Trung bình", "classMin": "Xấu"}, {"name": "Suối Sập Việt - H. Yên Châu", "source": "Suối Vạt", "d1": 81, "d2": 30, "d3": 70, "d4": 83, "d5": 83, "avg": 69.4, "min": 30, "class": "Trung bình", "classMin": "Xấu"}, {"name": "Suối Ngọt - H.Phù Yên", "source": "Suối Vạt", "d1": 76, "d2": 72, "d3": 81, "d4": 78, "d5": 78, "avg": 77.0, "min": 72, "class": "Tốt", "classMin": "Trung bình"}, {"name": "Suối Tấc - H.Phù Yên", "source": "Suối Vạt", "d1": 67, "d2": 72, "d3": 93, "d4": 88, "d5": 88, "avg": 81.6, "min": 67, "class": "Tốt", "classMin": "Trung bình"}, {"name": "Chân cầu Sắt Mai Sơn", "source": "Suối Nậm Pàn", "d1": 57, "d2": 47, "d3": 70, "d4": 92, "d5": 92, "avg": 71.6, "min": 47, "class": "Trung bình", "classMin": "Xấu"}, {"name": "Xã Mường Bon  - H. Mai Sơn", "source": "Suối Nậm Pàn", "d1": 36, "d2": 67, "d3": 69, "d4": 62, "d5": 62, "avg": 59.2, "min": 36, "class": "Trung bình", "classMin": "Xấu"}, {"name": "Xã Mường Bằng - H. Mai Sơn", "source": "Suối Nậm Pàn", "d1": 56, "d2": 42, "d3": 72, "d4": 50, "d5": 50, "avg": 54.0, "min": 42, "class": "Trung bình", "classMin": "Xấu"}, {"name": "Suối Quanh - H.Vân Hồ", "source": "Suối Nậm Pàn", "d1": 92, "d2": 46, "d3": 71, "d4": 75, "d5": 75, "avg": 71.8, "min": 46, "class": "Trung bình", "classMin": "Xấu"}, {"name": "Suối Giăng -xã Hua Păng H. Mộc Châu", "source": "Suối Nậm Pàn", "d1": 76, "d2": 60, "d3": 67, "d4": 71, "d5": 71, "avg": 69.0, "min": 60, "class": "Trung bình", "classMin": "Trung bình"}, {"name": "Suối Nậm Lạnh - H.Sốp Cộp", "source": "Suối Nậm Pàn", "d1": 66, "d2": 49, "d3": 78, "d4": 92, "d5": 92, "avg": 75.4, "min": 49, "class": "Trung bình", "classMin": "Xấu"}, {"name": "Suối Nậm Chanh - H.Mai Sơn", "source": "Suối Nậm Pàn", "d1": 58, "d2": 52, "d3": 72, "d4": 75, "d5": 75, "avg": 66.4, "min": 52, "class": "Trung bình", "classMin": "Trung bình"}, {"name": "Qua địa phận xã Nà Nghịu", "source": "Sông Mã", "d1": 70, "d2": 52, "d3": 65, "d4": 83, "d5": 83, "avg": 70.6, "min": 52, "class": "Trung bình", "classMin": "Trung bình"}, {"name": "Gần trạmkhí tượng thủy văn", "source": "Sông Mã", "d1": 69, "d2": 50, "d3": 72, "d4": 76, "d5": 76, "avg": 68.6, "min": 50, "class": "Trung bình", "classMin": "Xấu"}, {"name": "Suối Lìn huyện Vân Hồ", "source": "Sông Mã", "d1": null, "d2": null, "d3": 58, "d4": 62, "d5": 62, "avg": 60.7, "min": 58, "class": "Trung bình", "classMin": "Trung bình"}], "params": ["pH", "TSS", "DO", "BOD5", "COD", "NH4+", "PO43-", "Florua", "Fe", "Mn", "Coliform", "E.coli", "HCBVTV"], "exceed": [{"dot": "Đợt 1", "vals": [0, 10, 0, 24, 4, 0, 4, 0, 10, 18, 8, 67, 0]}, {"dot": "Đợt 2", "vals": [0, 12, 0, 14, 6, 0, 0, 0, 10, 22, 8, 65, 0]}, {"dot": "Đợt 3", "vals": [0, 8, 0, 12, 0, 0, 2, 0, 10, 0, 4, 65, 0]}, {"dot": "Đợt 4", "vals": [0, 33, 0, 2, 2, 0, 2, 2, 6, 0, 4, 71, 0]}, {"dot": "Đợt 5", "vals": [0, 24, 40, 16, 10, 3, 0, 0, 9, 7, 0, 23, 0]}, {"dot": "Đợt 6", "vals": [0, 15, 0, 8, 6, 0, 0, 0, 3, 7, 0, 22, 0]}]};
+const CLS_COLOR = {'Rất tốt':'#1e6ea8','Tốt':'#1a8f6a','Trung bình':'#e4a72b','Xấu':'#e07038','Rất xấu':'#c94040'};
+const CLS_ORDER = ['Rất tốt','Tốt','Trung bình','Xấu','Rất xấu'];
+const CLS_CODE = {'Rất tốt':'rt','Tốt':'t','Trung bình':'tb','Xấu':'x','Rất xấu':'rx'};
+
+// KPIs
+const R = DATA.records;
+const cnt = {};
+CLS_ORDER.forEach(c=>cnt[c]=0);
+R.forEach(r=>cnt[r.class]++);
+const tot = R.length;
+const good = cnt['Rất tốt']+cnt['Tốt'];
+const mid = cnt['Trung bình'];
+const bad = cnt['Xấu']+cnt['Rất xấu'];
+const avgAll = (R.reduce((s,r)=>s+r.avg,0)/tot).toFixed(1);
+document.getElementById('k-total').textContent = tot;
+document.getElementById('k-good').textContent = good;
+document.getElementById('k-good-p').textContent = (good*100/tot).toFixed(1)+'% tổng điểm quan trắc';
+document.getElementById('k-mid').textContent = mid;
+document.getElementById('k-mid-p').textContent = (mid*100/tot).toFixed(1)+'% tổng điểm quan trắc';
+document.getElementById('k-bad').textContent = bad;
+document.getElementById('k-bad-p').textContent = (bad*100/tot).toFixed(1)+'% cần can thiệp';
+document.getElementById('k-avg').textContent = avgAll;
+
+// Alert
+const critical = R.filter(r=>r.class==='Xấu'||r.class==='Rất xấu'||r.min<50);
+const criticalNames = critical.slice(0,6).map(r=>`<b>${r.name}</b> (TB ${r.avg}, min ${r.min})`).join(' · ');
+document.getElementById('alert-body').innerHTML = 
+  `Có <b>${critical.length}</b> điểm quan trắc có ít nhất 1 đợt WQI ở mức Xấu (dưới 50) trong năm 2025 — cần rà soát nguồn ô nhiễm và tăng tần suất quan trắc. Các điểm nghiêm trọng: ${criticalNames}${critical.length>6?' và '+(critical.length-6)+' điểm khác':''}.`;
+
+// Chart 1: Ranking
+const srt = [...R].sort((a,b)=>b.avg-a.avg);
+new Chart(document.getElementById('c-rank'),{
+  type:'bar',
+  data:{
+    labels:srt.map(r=>r.name.length>28?r.name.slice(0,26)+'…':r.name),
+    datasets:[{data:srt.map(r=>r.avg),
+      backgroundColor:srt.map(r=>CLS_COLOR[r.class]),borderRadius:3}]
+  },
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{
+      afterLabel:(ctx)=>`Phân loại: ${srt[ctx.dataIndex].class}\nNguồn: ${srt[ctx.dataIndex].source}`
+    }}},
+    scales:{x:{beginAtZero:true,max:100,grid:{color:'#eef3f5'}},
+      y:{ticks:{font:{size:9.5}},grid:{display:false}}}}
+});
+
+// Chart 2: Pie
+const pieData = CLS_ORDER.map(c=>cnt[c]);
+new Chart(document.getElementById('c-pie'),{
+  type:'doughnut',
+  data:{labels:CLS_ORDER,datasets:[{data:pieData,
+    backgroundColor:CLS_ORDER.map(c=>CLS_COLOR[c]),borderWidth:2,borderColor:'#fff'}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'55%',
+    plugins:{legend:{display:false},tooltip:{callbacks:{
+      label:(ctx)=>`${ctx.label}: ${ctx.parsed} điểm (${(ctx.parsed*100/tot).toFixed(1)}%)`
+    }}}}
+});
+document.getElementById('legend-pie').innerHTML = CLS_ORDER.map((c,i)=>
+  `<span><i style="background:${CLS_COLOR[c]}"></i>${c}: ${pieData[i]}</span>`).join('');
+
+// Chart 3: Trend
+const dots = ['Đợt 1','Đợt 2','Đợt 3','Đợt 4','Đợt 5'];
+const trend = {avg:[],min:[],max:[]};
+[1,2,3,4,5].forEach(d=>{
+  const vs = R.map(r=>r['d'+d]).filter(v=>v!=null);
+  trend.avg.push((vs.reduce((s,v)=>s+v,0)/vs.length).toFixed(1));
+  trend.min.push(Math.min(...vs));
+  trend.max.push(Math.max(...vs));
+});
+new Chart(document.getElementById('c-trend'),{
+  type:'line',
+  data:{labels:dots,datasets:[
+    {label:'WQI Max',data:trend.max,borderColor:'#1a8f6a',backgroundColor:'rgba(26,143,106,.08)',fill:false,tension:.3,borderWidth:2},
+    {label:'WQI Trung bình',data:trend.avg,borderColor:'#0a7186',backgroundColor:'rgba(10,113,134,.15)',fill:true,tension:.3,borderWidth:3},
+    {label:'WQI Min',data:trend.min,borderColor:'#c94040',backgroundColor:'rgba(201,64,64,.08)',fill:false,tension:.3,borderWidth:2}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},
+    scales:{y:{beginAtZero:true,max:100,grid:{color:'#eef3f5'}}}}
+});
+
+// Chart 4: Parameters exceedance
+const params = DATA.params;
+const totals = params.map((_,i)=>DATA.exceed.reduce((s,e)=>s+(e.vals[i]||0),0));
+const paramData = params.map((p,i)=>({p,v:totals[i]})).sort((a,b)=>b.v-a.v);
+new Chart(document.getElementById('c-param'),{
+  type:'bar',
+  data:{labels:paramData.map(x=>x.p),datasets:[{data:paramData.map(x=>x.v),
+    backgroundColor:paramData.map(x=>x.v>=50?'#c94040':x.v>=20?'#e07038':x.v>=5?'#e4a72b':'#4bb18a'),borderRadius:4}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{
+      label:(ctx)=>`${ctx.parsed.y} lượt vượt ngưỡng qua 6 đợt`
+    }}},
+    scales:{y:{beginAtZero:true,grid:{color:'#eef3f5'}},x:{grid:{display:false}}}}
+});
+
+// Table
+let sortKey='avg',sortDir=-1;
+const tbody = document.querySelector('#tbl tbody');
+function fmt(v){return v==null?'<span style="color:#bbb">–</span>':`<span class="mono">${v}</span>`}
+function render(){
+  const q = document.getElementById('q').value.toLowerCase().trim();
+  const fc = document.getElementById('f-class').value;
+  let rows = R.filter(r=>{
+    if(fc && r.class!==fc) return false;
+    if(q && !(r.name.toLowerCase().includes(q)||(r.source||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  rows.sort((a,b)=>{
+    let x=a[sortKey],y=b[sortKey];
+    if(typeof x==='string'){return sortDir*(x||'').localeCompare(y||'')}
+    return sortDir*((x??-1)-(y??-1));
+  });
+  tbody.innerHTML = rows.map(r=>`<tr>
+    <td>${r.name}</td><td style="color:#5b7a84">${r.source||'–'}</td>
+    <td>${fmt(r.d1)}</td><td>${fmt(r.d2)}</td><td>${fmt(r.d3)}</td>
+    <td>${fmt(r.d4)}</td><td>${fmt(r.d5)}</td>
+    <td class="mono" style="font-weight:700">${r.avg}</td>
+    <td><span class="pill ${CLS_CODE[r.class]}">${r.class}</span></td>
+  </tr>`).join('');
+  document.getElementById('cnt').textContent = `${rows.length} / ${R.length} điểm`;
+}
+document.getElementById('q').oninput = render;
+document.getElementById('f-class').onchange = render;
+document.querySelectorAll('#tbl th').forEach(th=>{
+  th.onclick=()=>{const k=th.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=-1}render()}
+});
+render();
+</script>
+</body>
+</html>
